@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cloud & Collaboration — Non-Profit IT Infra Demo</title>
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/data.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="user-management.html">User Management</a>
+  <a href="cloud-collab.html">Cloud & Collaboration</a>
+  <a href="backup-recovery.html">Backup & Recovery</a>
+  <a href="network-security.html">Network Security</a>
+  <a href="cms-db.html">CMS & MySQL</a>
+  <a href="docs.html">Documentation</a>
+</nav>
+
+<div class="container">
+  
+<div class="card">
+  <h1>Microsoft 365 / Azure — Tenant Tasks (Mock)</h1>
+  <div class="grid grid-2">
+    <div>
+      <h2>Provision User & Assign License</h2>
+      <label>UPN</label><input id="cc-upn" placeholder="alex.johnson@nonprofit.org" />
+      <label>License</label>
+      <select id="cc-license"><option>E3</option><option>E5</option><option>Business Premium</option></select>
+      <label>Teams Role</label>
+      <select id="cc-teams"><option>Member</option><option>Owner</option></select>
+      <label>SharePoint Access</label>
+      <select id="cc-sp"><option>Read</option><option>Edit</option><option>Owner</option></select>
+      <div style="margin-top:.6rem;"><button id="cc-apply">Apply Changes</button></div>
+    </div>
+    <div>
+      <h2>Audit Log (Simulated)</h2>
+      <table id="cc-table"><thead><tr><th>Action</th><th>Value</th><th>Time</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  const tbody = document.querySelector('#cc-table tbody');
+  document.getElementById('cc-apply').onclick = ()=>{
+    const upn = document.getElementById('cc-upn').value.trim();
+    const lic = document.getElementById('cc-license').value;
+    const teams = document.getElementById('cc-teams').value;
+    const sp = document.getElementById('cc-sp').value;
+    if(!upn){ toast('UPN required'); return; }
+    const now = new Date().toLocaleString();
+    [['License', lic], ['Teams Role', teams], ['SharePoint', sp]].forEach(([k,v])=>{
+      const tr = document.createElement('tr'); tr.innerHTML = `<td>${k} set</td><td>${upn} → ${v}</td><td>${now}</td>`; tbody.appendChild(tr);
+    });
+    toast('M365 changes applied (mock)');
+  };
+});
+</script>
+
+</div>
+<div class="footer">Non-Profit IT Infrastructure & Security Demo • Static mock for portfolio use</div>
+</body>
+</html>

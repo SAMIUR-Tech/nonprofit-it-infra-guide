@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backup & Recovery — Non-Profit IT Infra Demo</title>
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/data.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="user-management.html">User Management</a>
+  <a href="cloud-collab.html">Cloud & Collaboration</a>
+  <a href="backup-recovery.html">Backup & Recovery</a>
+  <a href="network-security.html">Network Security</a>
+  <a href="cms-db.html">CMS & MySQL</a>
+  <a href="docs.html">Documentation</a>
+</nav>
+
+<div class="container">
+  
+<div class="card">
+  <h1>Backups & Disaster Recovery (Mock)</h1>
+  <div class="grid grid-2">
+    <div>
+      <h2>Schedule Backup</h2>
+      <label>Scope</label>
+      <select id="br-scope"><option>Full</option><option>Incremental</option></select>
+      <label>Time (24h)</label>
+      <input id="br-time" type="time" value="22:00" />
+      <div style="margin-top:.6rem;"><button id="br-schedule">Schedule</button></div>
+      <h2 style="margin-top:1.2rem;">Run Now</h2>
+      <button id="br-run">Run Backup</button>
+      <div class="progress" style="margin-top:.6rem;"><div id="br-progress"></div></div>
+    </div>
+    <div>
+      <h2>Backup History</h2>
+      <table id="br-table"><thead><tr><th>Type</th><th>Time</th><th>Status</th></tr></thead><tbody></tbody></table>
+      <h2 style="margin-top:1rem;">Disaster Recovery Workflow</h2>
+      <ol>
+        <li>Assess incident and declare level.</li>
+        <li>Isolate affected systems (network segmentation).</li>
+        <li>Restore latest clean backup.</li>
+        <li>Validate integrity & logs; re-enable services.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  function render(){
+    const tbody = document.querySelector('#br-table tbody'); tbody.innerHTML = '';
+    DB.backups.forEach(b => {
+      const tr = document.createElement('tr'); tr.innerHTML = `<td>${b.scope}</td><td>${b.time}</td><td>${b.status}</td>`; tbody.appendChild(tr);
+    });
+  }
+  render();
+  document.getElementById('br-schedule').onclick = ()=>{
+    const scope = document.getElementById('br-scope').value;
+    const time = document.getElementById('br-time').value;
+    toast(`Scheduled ${scope} backup at ${time} (mock)`);
+  };
+  document.getElementById('br-run').onclick = ()=>{
+    const progress = document.getElementById('br-progress');
+    progress.style.width = '0%';
+    let p = 0;
+    const scope = document.getElementById('br-scope').value;
+    const int = setInterval(()=>{
+      p += Math.random()*20;
+      progress.style.width = Math.min(100,p) + '%';
+      if(p >= 100){
+        clearInterval(int);
+        DB.backups.unshift({scope, time: new Date().toLocaleString(), status:'OK'});
+        render();
+        toast('Backup completed (mock)');
+      }
+    }, 400);
+  };
+});
+</script>
+
+</div>
+<div class="footer">Non-Profit IT Infrastructure & Security Demo • Static mock for portfolio use</div>
+</body>
+</html>

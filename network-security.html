@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Network Security — Non-Profit IT Infra Demo</title>
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/data.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="user-management.html">User Management</a>
+  <a href="cloud-collab.html">Cloud & Collaboration</a>
+  <a href="backup-recovery.html">Backup & Recovery</a>
+  <a href="network-security.html">Network Security</a>
+  <a href="cms-db.html">CMS & MySQL</a>
+  <a href="docs.html">Documentation</a>
+</nav>
+
+<div class="container">
+  
+<div class="card">
+  <h1>Firewall Rules (Cisco ASA-style, Mock)</h1>
+  <div class="grid grid-2">
+    <div>
+      <label>Source</label><input id="ns-src" placeholder="e.g., 10.0.0.0/24" />
+      <label>Destination</label><input id="ns-dst" placeholder="e.g., 0.0.0.0/0" />
+      <label>Protocol</label>
+      <select id="ns-proto"><option>TCP</option><option>UDP</option></select>
+      <label>Port</label><input id="ns-port" placeholder="e.g., 443" />
+      <label>Action</label><select id="ns-action"><option>ALLOW</option><option>DENY</option></select>
+      <label>Note</label><input id="ns-note" placeholder="Description" />
+      <div style="margin-top:.6rem;"><button id="ns-add">Add Rule</button></div>
+    </div>
+    <div>
+      <h2>Rule Table</h2>
+      <table id="ns-table"><thead><tr><th>ID</th><th>Src</th><th>Dst</th><th>Proto</th><th>Port</th><th>Action</th><th>Note</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  let nextId = Math.max(...DB.firewallRules.map(r=>r.id)) + 1;
+  function render(){
+    const tbody = document.querySelector('#ns-table tbody'); tbody.innerHTML='';
+    DB.firewallRules.forEach((r,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id}</td><td>${r.src}</td><td>${r.dst}</td><td>${r.proto}</td><td>${r.port}</td><td>${r.action}</td><td>${r.note}</td>
+      <td><button class="ghost del" data-i="${i}">Delete</button></td>`;
+      tbody.appendChild(tr);
+    });
+    document.querySelectorAll('.del').forEach(btn=>btn.onclick = (e)=>{
+      const i = +e.target.dataset.i; DB.firewallRules.splice(i,1); render(); toast('Rule removed');
+    });
+  }
+  render();
+  document.getElementById('ns-add').onclick = ()=>{
+    const r = {
+      id: nextId++,
+      src: document.getElementById('ns-src').value.trim(),
+      dst: document.getElementById('ns-dst').value.trim(),
+      proto: document.getElementById('ns-proto').value,
+      port: document.getElementById('ns-port').value.trim(),
+      action: document.getElementById('ns-action').value,
+      note: document.getElementById('ns-note').value.trim(),
+    };
+    if(!r.src || !r.dst || !r.port){ toast('Source, destination, and port are required'); return; }
+    DB.firewallRules.push(r); render(); toast('Rule added (mock)');
+  };
+});
+</script>
+
+</div>
+<div class="footer">Non-Profit IT Infrastructure & Security Demo • Static mock for portfolio use</div>
+</body>
+</html>

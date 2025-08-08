@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CMS & MySQL — Non-Profit IT Infra Demo</title>
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/data.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="user-management.html">User Management</a>
+  <a href="cloud-collab.html">Cloud & Collaboration</a>
+  <a href="backup-recovery.html">Backup & Recovery</a>
+  <a href="network-security.html">Network Security</a>
+  <a href="cms-db.html">CMS & MySQL</a>
+  <a href="docs.html">Documentation</a>
+</nav>
+
+<div class="container">
+  
+<div class="card">
+  <h1>CMS (WordPress-style) & MySQL (Mock)</h1>
+  <div class="grid grid-2">
+    <div>
+      <h2>Post Editor</h2>
+      <label>Title</label><input id="wp-title" />
+      <label>Content</label><textarea id="wp-content" rows="8"></textarea>
+      <div style="margin-top:.6rem;"><button id="wp-save">Save Post</button></div>
+    </div>
+    <div>
+      <h2>Posts</h2>
+      <table id="wp-table"><thead><tr><th>ID</th><th>Title</th></tr></thead><tbody></tbody></table>
+      <h2 style="margin-top:1rem;">MySQL Console (Simulated)</h2>
+      <input id="sql" placeholder="SELECT * FROM posts;" />
+      <div style="margin-top:.6rem;"><button id="sql-run">Run</button></div>
+      <pre id="sql-out" style="white-space:pre-wrap; background:#0f1730; padding:10px; border-radius:10px; border:1px solid #20304a; margin-top:.6rem;"></pre>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  function render(){
+    const tbody = document.querySelector('#wp-table tbody'); tbody.innerHTML='';
+    DB.posts.forEach(p=>{
+      const tr = document.createElement('tr'); tr.innerHTML = `<td>${p.id}</td><td>${p.title}</td>`; tbody.appendChild(tr);
+    });
+  }
+  render();
+
+  document.getElementById('wp-save').onclick = ()=>{
+    const title = document.getElementById('wp-title').value.trim();
+    const content = document.getElementById('wp-content').value.trim();
+    if(!title){ toast('Title required'); return; }
+    const id = (DB.posts.at(-1)?.id || 0) + 1;
+    DB.posts.push({id, title, content});
+    render(); toast('Post saved (mock)');
+  };
+
+  document.getElementById('sql-run').onclick = ()=>{
+    const q = document.getElementById('sql').value.trim().toUpperCase();
+    if(q.startsWith('SELECT') && q.includes('POSTS')){
+      document.getElementById('sql-out').textContent = JSON.stringify(DB.posts, null, 2);
+    } else {
+      document.getElementById('sql-out').textContent = 'Only SELECT * FROM posts; is supported in this mock.';
+    }
+  };
+});
+</script>
+
+</div>
+<div class="footer">Non-Profit IT Infrastructure & Security Demo • Static mock for portfolio use</div>
+</body>
+</html>
